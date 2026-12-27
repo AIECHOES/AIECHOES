@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Welcome, {{ user }}</h2>
+  <p>Add a scheme from an official source and get a draft pack: Hindi script, English script, post text and a verification checklist.</p>
+  <a class="btn" href="/scheme/new">+ Add new scheme</a>
+</div>
+
+<div class="card">
+  <h3>Schemes ({{ schemes|length }})</h3>
+  {% if schemes %}
+  <table>
+    <tr><th>#</th><th>Scheme</th><th>Department</th><th>Level</th><th>Status</th></tr>
+    {% for s in schemes %}
+    <tr>
+      <td>{{ s.id }}</td>
+      <td><a href="/scheme/{{ s.id }}">{{ s.name }}</a></td>
+      <td>{{ s.department }}</td>
+      <td>{{ s.level }}</td>
+      <td><span class="tag {% if s.status.startswith('Verified') %}ok{% endif %}">{{ s.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No schemes yet. Click "Add new scheme" to begin.</p>
+  {% endif %}
+</div>
+{% endblock %}

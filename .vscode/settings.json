@@ -1,0 +1,15 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "python-envs.pythonProjects": [
+        {
+            "path": "backend",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
+    ],
+    "terminal.integrated.cwd": "${workspaceFolder}/backend",
+    "terminal.integrated.env.osx": {
+        "PATH": "${workspaceFolder}/backend/.venv/bin:${env:PATH}",
+        "UVICORN_PORT": "8001"
+    }
+}

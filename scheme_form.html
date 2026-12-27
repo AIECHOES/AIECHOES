@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}New scheme - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Add a scheme</h2>
+  <p>Enter only what the official source says. If something is not confirmed, write "not confirmed" instead of guessing.</p>
+  <form method="post" action="/scheme/new">
+    <label>Scheme name</label>
+    <input name="name" required>
+
+    <label>Department</label>
+    <input name="department" required>
+
+    <label>Level</label>
+    <select name="level">
+      <option>Government of India</option>
+      <option selected>Government of Bihar</option>
+      <option>Other state government</option>
+      <option>District</option>
+    </select>
+
+    <label>Official source URL</label>
+    <input name="source_url" type="url" required placeholder="https://...">
+
+    <label>Date checked</label>
+    <input name="date_checked" type="date" value="{{ today }}" required>
+
+    <label>Who can apply (eligibility)</label>
+    <textarea name="eligibility" rows="3" required></textarea>
+
+    <label>What is provided (benefit)</label>
+    <textarea name="benefit" rows="3" required></textarea>
+
+    <label>How to apply (steps)</label>
+    <textarea name="process" rows="4" required></textarea>
+
+    <label>Documents needed</label>
+    <textarea name="documents" rows="3"></textarea>
+
+    <label>Last date (leave empty if not confirmed)</label>
+    <input name="deadline" placeholder="e.g. 31 March 2027">
+
+    <button type="submit">Generate draft pack</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }} - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ s.name }}</h2>
+  <p>
+    {{ s.department }} | {{ s.level }} |
+    <a href="{{ s.source_url }}" target="_blank" rel="noopener">Official source</a> |
+    Checked on {{ s.date_checked }}
+  </p>
+  <p><span class="tag {% if s.status.startswith('Verified') %}ok{% endif %}">{{ s.status }}</span></p>
+  {% if not s.status.startswith('Verified') %}
+  <p>Do not publish this until every item in the checklist below is checked against the original source.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Verification checklist</h3>
+  {% for item in s.drafts.checklist %}
+  <label style="font-weight:normal"><input type="checkbox" style="width:auto"> {{ item }}</label>
+  {% endfor %}
+  <form method="post" action="/scheme/{{ s.id }}/verify">
+    <button type="submit">Mark as verified</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Hindi script (draft)</h3>
+  <pre id="hi">{{ s.drafts.hi_script }}</pre>
+  <button onclick="copyText('hi')">Copy</button>
+</div>
+
+<div class="card">
+  <h3>English script (draft)</h3>
+  <pre id="en">{{ s.drafts.en_script }}</pre>
+  <button onclick="copyText('en')">Copy</button>
+</div>
+
+<div class="card">
+  <h3>Social post text (draft)</h3>
+  <pre id="post">{{ s.drafts.post }}</pre>
+  <button onclick="copyText('post')">Copy</button>
+</div>
+
+<script>
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).innerText);
+  alert('Copied');
+}
+</script>
+{% endblock %}
