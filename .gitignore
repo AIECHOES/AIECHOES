@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment and secrets
+.env
+backend/.env
+env.txt
+
+# Local database and uploaded media
+backend/echoes.db
+backend/media/*
+
+# macOS
+.DS_Store

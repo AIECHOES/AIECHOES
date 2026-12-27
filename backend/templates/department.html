@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ dept }} - AI ECHOES{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/">India</a> &rsaquo; <a href="/state/{{ state_slug }}">{{ state }}</a> &rsaquo; {{ dept }}</p>
+<div class="card"><h1 style="margin-top:0">{{ dept }}</h1><p class="muted">{{ state }}</p></div>
+{% if schemes %}
+  {% for s in schemes %}
+  <div class="card">
+    <h2 style="margin-top:0"><a href="/schemes/{{ s.slug }}">{{ s.name }}</a></h2>
+    <p>{{ s.summary }}</p>
+    <p><span class="tag">{{ s.status }}</span> <span class="muted">Checked {{ s.last_checked }}</span></p>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card"><p>No schemes are listed for this department yet. They appear here once they have been checked against official sources.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Approvals - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0">Waiting for approval</h1>
+  {% if items %}
+  <table>
+    <tr><th>#</th><th>Scheme</th><th>Language</th><th>Written by</th><th>Status</th></tr>
+    {% for i in items %}
+    <tr><td><a href="/studio/{{ i.id }}">{{ i.id }}</a></td>
+      <td>{{ schemes[i.scheme_slug].name }}</td><td>{{ langs[i.language] }}</td><td>{{ i.author }}</td>
+      <td><span class="tag {{ 'ok' if i.status == 'approved' else 'blue' }}">{{ i.status }}</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>Nothing is waiting. Submitted content appears here.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Register as Applicant - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <h1 style="margin-top:0">Register as Applicant</h1>
+  <p class="muted">Applying on the official portal is free. If a Guide helps you, the guidance fee is Rs {{ fee }}, charged only after you confirm your task is done.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/register/applicant">
+    <label for="n">Full name</label><input id="n" name="full_name" value="{{ f.full_name or '' }}" required>
+    <label for="p">Mobile number (this is your username)</label><input id="p" name="phone" inputmode="numeric" maxlength="10" value="{{ f.phone or '' }}" required>
+    <label for="d">District</label>
+    <select id="d" name="district" required><option value="">Choose</option>{% for d in districts %}<option {% if f.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+    <label for="pw">Password (8 or more characters)</label><input id="pw" name="password" type="password" minlength="8" required>
+    <label style="font-weight:normal"><input type="checkbox" name="consent"> I agree that AI ECHOES may store my name, phone number and district to contact me about my request. I will not share Aadhaar, OTPs, bank details or passwords here.</label>
+    <button type="submit">Register</button>
+  </form>
+</div>
+{% endblock %}

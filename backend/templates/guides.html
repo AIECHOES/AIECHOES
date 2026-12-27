@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Guides - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0">Guides</h1>
+  <p class="muted">Approve a Guide only after you have spoken to them. Only approved Guides can be assigned requests.</p>
+  {% if rows %}
+  <table>
+    <tr><th>Name</th><th>Phone</th><th>District</th><th>Languages</th><th>Experience</th><th>Status</th><th></th></tr>
+    {% for g in rows %}
+    <tr>
+      <td>{{ g.full_name }}</td><td>{{ g.phone }}</td><td>{{ g.district }}</td>
+      <td>{% for l in g.languages.split(',') if l %}{{ langs.get(l, l) }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ g.experience }}</td>
+      <td><span class="tag {{ 'ok' if g.approved else '' }}">{{ 'Approved' if g.approved else 'Pending' }}</span></td>
+      <td>{% if g.approved %}
+        <form method="post" action="/guides/{{ g.id }}/suspend"><button class="alt" type="submit">Suspend</button></form>
+        {% else %}
+        <form method="post" action="/guides/{{ g.id }}/approve"><button type="submit">Approve</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No Guides have registered yet.</p>{% endif %}
+</div>
+{% endblock %}

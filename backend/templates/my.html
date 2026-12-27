@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My requests - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0">Hello, {{ user.full_name }}</h1>
+  <p>Ask for a Guide for any scheme. Applying on the official portal is free. The guidance fee is Rs {{ fee }}, charged only after you confirm your task is done.</p>
+  <div class="warn">Never share OTPs, passwords or bank details with anyone, including your Guide.</div>
+  <form method="post" action="/my/requests/new">
+    <div class="row">
+      <div><label for="sc">Scheme</label>
+        <select id="sc" name="scheme_slug">{% for k, v in schemes.items() %}<option value="{{ k }}" {% if k == preselect %}selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></div>
+    </div>
+    <label for="nt">Anything the Guide should know (optional, no ID numbers)</label>
+    <textarea id="nt" name="note" maxlength="300" rows="2"></textarea>
+    <button type="submit">Ask for a Guide</button>
+  </form>
+</div>
+
+<h2>Your requests</h2>
+{% for r in rows %}
+<div class="card">
+  <h3 style="margin-top:0">{{ schemes[r.scheme_slug].name }}</h3>
+  <p>
+    {% if r.status == 'new' %}<span class="tag">Waiting for a Guide</span>
+    {% elif r.status == 'assigned' %}<span class="tag blue">Guide assigned</span>
+    {% elif r.status == 'guide_done' %}<span class="tag blue">Your Guide says the task is done</span>
+    {% elif r.status == 'completed' %}<span class="tag ok">Completed</span>
+    {% else %}<span class="tag red">Cancelled</span>{% endif %}
+    <span class="muted">Requested {{ r.created_at }} &middot; {{ r.district }}</span>
+  </p>
+  {% if r.guide_name and r.status in ('assigned','guide_done','completed') %}
+  <p>Your Guide: <strong>{{ r.guide_name }}</strong>, phone {{ r.guide_phone }}</p>
+  {% endif %}
+  {% if r.status == 'guide_done' %}
+  <p>Did your Guide help you finish the task? If yes, confirm below. The Rs {{ fee }} guidance fee then becomes due.</p>
+  <form method="post" action="/my/requests/{{ r.id }}/confirm"><button type="submit">Yes, my task is done</button></form>
+  {% endif %}
+  {% if r.status == 'completed' %}
+  <p class="muted">Guidance fee Rs {{ r.fee }}: {{ 'received, thank you' if r.fee_received else 'due' }}</p>
+  {% endif %}
+  {% if r.status in ('new', 'assigned') %}
+  <form method="post" action="/requests/{{ r.id }}/cancel"><button type="submit" class="alt">Cancel request</button></form>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p>No requests yet. Pick a scheme above to start.</p></div>
+{% endfor %}
+{% endblock %}

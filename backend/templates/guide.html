@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My work - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0">Hello, {{ user.full_name }}</h1>
+  <p class="muted">District: {{ user.district }}</p>
+  {% if not user.approved %}
+  <div class="warn"><strong>Waiting for approval.</strong> An admin is reviewing your profile. You will see requests here once you are approved.</div>
+  {% else %}
+  <div class="stats">
+    <div class="stat"><strong>{{ done_count }}</strong>Tasks completed</div>
+    <div class="stat"><strong>Rs {{ earned }}</strong>Your share earned</div>
+    <div class="stat"><strong>Rs {{ paid }}</strong>Paid out to you</div>
+  </div>
+  <p class="muted">Guide only through the official process. Never promise approval and never ask for OTPs, passwords or bank details.</p>
+  {% endif %}
+</div>
+
+{% if user.approved %}
+<h2>Your requests</h2>
+{% for r in rows %}
+<div class="card">
+  <h3 style="margin-top:0">{{ schemes[r.scheme_slug].name }}</h3>
+  <p><span class="tag {{ {'completed':'ok','guide_done':'blue','cancelled':'red'}.get(r.status,'') }}">{{ r.status }}</span></p>
+  <p>Applicant: <strong>{{ r.applicant_name }}</strong>, phone {{ r.applicant_phone }}, {{ r.district }}</p>
+  {% if r.note %}<p>Note: {{ r.note }}</p>{% endif %}
+  <p><a href="/schemes/{{ r.scheme_slug }}" target="_blank" rel="noopener">Open the scheme page and sources</a></p>
+  {% if r.status == 'assigned' %}
+  <form method="post" action="/guide/requests/{{ r.id }}/done"><button type="submit">I finished guiding this person</button></form>
+  {% elif r.status == 'completed' %}
+  <p class="muted">Your share: Rs {{ r.guide_share }} ({{ 'paid' if r.guide_paid else 'not paid yet' }})</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p>No requests assigned to you yet.</p></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Users - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0">Users</h1>
+  <p>Editors can write and submit content. Admins can also approve and post. The first admin comes from your .env file.</p>
+  <table><tr><th>Username</th><th>Role</th><th>Created</th></tr>
+  {% for r in rows %}<tr><td>{{ r.username }}</td><td>{{ r.role }}</td><td>{{ r.created_at }}</td></tr>{% endfor %}</table>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">Add a user</h2>
+  <form method="post" action="/users/new">
+    <div class="row">
+      <div><label for="nu">Username</label><input id="nu" name="username" required></div>
+      <div><label for="np">Password (8+ characters)</label><input id="np" name="password" type="password" minlength="8" required></div>
+      <div><label for="nr">Role</label><select id="nr" name="role"><option value="editor">Editor</option><option value="admin">Admin</option></select></div>
+    </div>
+    <button type="submit">Create account</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Register - AI ECHOES{% endblock %}
+{% block content %}
+<div class="two">
+  <div class="card">
+    <h1 style="margin-top:0">I need help applying</h1>
+    <p>Register as an <strong>Applicant</strong>. Tell us your name, phone and district. A local Guide will help you through the official process.</p>
+    <a class="btn" href="/register/applicant">Register as Applicant</a>
+  </div>
+  <div class="card">
+    <h1 style="margin-top:0">I want to help others</h1>
+    <p>Register as a <strong>Guide</strong> if you know how these schemes work. We review every Guide before sending requests.</p>
+    <a class="btn alt" href="/register/guide">Register as Guide</a>
+  </div>
+</div>
+<p class="muted">Already registered? <a href="/login">Login</a></p>
+{% endblock %}

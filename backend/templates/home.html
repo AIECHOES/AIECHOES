@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}India - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 style="margin-top:0">India</h1>
+  <p>Government information, made easier to understand. Choose a state to see its departments.</p>
+</div>
+<h2>States</h2>
+<div class="grid">
+  {% for s in states %}
+  <a class="tile {% if not s.live %}soon{% endif %}" href="/state/{{ s.slug }}">{{ s.name }}
+    <small>{% if s.live %}Available{% else %}Coming soon{% endif %}</small></a>
+  {% endfor %}
+</div>
+<h2 style="margin-top:28px">Union Territories</h2>
+<div class="grid">
+  {% for s in uts %}
+  <a class="tile {% if not s.live %}soon{% endif %}" href="/state/{{ s.slug }}">{{ s.name }}
+    <small>{% if s.live %}Available{% else %}Coming soon{% endif %}</small></a>
+  {% endfor %}
+</div>
+{% endblock %}

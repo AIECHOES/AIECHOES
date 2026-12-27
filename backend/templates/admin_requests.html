@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Help requests - AI ECHOES{% endblock %}
+{% block content %}
+<h1>Help requests</h1>
+<div class="stats">
+  <div class="stat"><strong>{{ summary.open }}</strong>Open requests</div>
+  <div class="stat"><strong>{{ summary.completed }}</strong>Completed</div>
+  <div class="stat"><strong>Rs {{ summary.fees_due }}</strong>Fees due from applicants</div>
+  <div class="stat"><strong>Rs {{ summary.fees_received }}</strong>Fees received</div>
+  <div class="stat"><strong>Rs {{ summary.platform_earned }}</strong>Platform share earned</div>
+  <div class="stat"><strong>Rs {{ summary.guide_owed }}</strong>Owed to Guides</div>
+  <div class="stat"><strong>Rs {{ summary.guide_paid }}</strong>Paid to Guides</div>
+</div>
+<p class="muted">Fee Rs {{ fee }} per completed task, split {{ pct }}% Guide / {{ 100 - pct }}% platform. This page only records the money. Collect and pay out outside the app, then mark it here.</p>
+
+{% for r in rows %}
+<div class="card">
+  <h3 style="margin-top:0">#{{ r.id }} {{ schemes[r.scheme_slug].name }}</h3>
+  <p><span class="tag {{ {'completed':'ok','guide_done':'blue','cancelled':'red','assigned':'blue'}.get(r.status,'') }}">{{ r.status }}</span>
+     <span class="muted">{{ r.district }} &middot; {{ r.created_at }}</span></p>
+  <p>Applicant: <strong>{{ r.applicant_name }}</strong>, {{ r.applicant_phone }}{% if r.note %}<br>Note: {{ r.note }}{% endif %}</p>
+  {% if r.guide_name %}<p>Guide: <strong>{{ r.guide_name }}</strong>, {{ r.guide_phone }}</p>{% endif %}
+
+  {% if r.status in ('new', 'assigned') %}
+  <form method="post" action="/requests/{{ r.id }}/assign">
+    <div class="row">
+      <div><label for="g{{ r.id }}">{{ 'Assign a Guide' if r.status == 'new' else 'Change Guide' }}</label>
+        <select id="g{{ r.id }}" name="guide_id">
+          <optgroup label="Same district ({{ r.district }})">
+            {% for g in guides if g.district == r.district %}<option value="{{ g.id }}">{{ g.full_name }}</option>{% endfor %}
+          </optgroup>
+          <optgroup label="Other districts">
+            {% for g in guides if g.district != r.district %}<option value="{{ g.id }}">{{ g.full_name }} ({{ g.district }})</option>{% endfor %}
+          </optgroup>
+        </select></div>
+      <div><button type="submit">Assign</button></div>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if r.status == 'completed' %}
+  <p>Fee Rs {{ r.fee }}: Guide Rs {{ r.guide_share }} / platform Rs {{ r.platform_share }}</p>
+  {% if not r.fee_received %}
+  <form method="post" action="/requests/{{ r.id }}/received"><button type="submit">Mark fee received</button></form>
+  {% elif not r.guide_paid %}
+  <form method="post" action="/requests/{{ r.id }}/payout"><button type="submit">Mark Guide paid</button></form>
+  {% else %}<p><span class="tag ok">Fee received and Guide paid</span></p>{% endif %}
+  {% endif %}
+
+  {% if r.status in ('new', 'assigned', 'guide_done') %}
+  <form method="post" action="/requests/{{ r.id }}/cancel"><button type="submit" class="alt">Cancel request</button></form>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p>No help requests yet.</p></div>
+{% endfor %}
+{% endblock %}

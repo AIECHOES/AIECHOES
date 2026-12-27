@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Content {{ item.id }} - AI ECHOES{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/studio">Studio</a> &rsaquo; Content {{ item.id }}</p>
+
+<div class="card">
+  <h1 style="margin-top:0">{{ scheme.name }}</h1>
+  <p>
+    <span class="tag {{ {'posted':'ok','approved':'ok','submitted':'blue','rejected':'red'}.get(item.status,'') }}">{{ item.status }}</span>
+    <span class="muted">{{ langs[item.language] }} &middot; written by {{ item.author }}</span>
+  </p>
+  <p><a href="/schemes/{{ item.scheme_slug }}" target="_blank" rel="noopener">Open the scheme page with all sources</a></p>
+  {% if item.status == 'rejected' and item.review_note %}
+  <div class="warn"><strong>Sent back by {{ item.reviewer }}:</strong> {{ item.review_note }}</div>
+  {% endif %}
+</div>
+
+{% if can_edit %}
+<div class="card">
+  <h2 style="margin-top:0">1. Write the draft</h2>
+  <form method="post" action="/studio/{{ item.id }}/generate">
+    <div class="row">
+      <div><label for="gl">Language</label>
+        <select id="gl" name="language">{% for k,v in langs.items() %}<option value="{{ k }}" {% if k == item.language %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      <div><button type="submit">Write draft with AI</button></div>
+    </div>
+  </form>
+  <p class="muted">This replaces the text below. The AI only uses the facts on the scheme page. Maithili, Bhojpuri and Magahi drafts need a native speaker to check them.</p>
+</div>
+{% endif %}
+
+<form class="card" method="post" action="/studio/{{ item.id }}/save">
+  <h2 style="margin-top:0">2. Check and edit</h2>
+  <label for="f_post">Post text</label>
+  <textarea id="f_post" name="post_text" dir="auto" rows="7" {% if not can_edit %}readonly{% endif %}>{{ item.post_text }}</textarea>
+  <label for="f_title">Poster headline</label>
+  <input id="f_title" name="poster_title" dir="auto" value="{{ item.poster_title }}" {% if not can_edit %}readonly{% endif %}>
+  <label for="f_points">Poster lines (one per line)</label>
+  <textarea id="f_points" name="poster_points" dir="auto" rows="6" {% if not can_edit %}readonly{% endif %}>{{ item.poster_points|join('\n') }}</textarea>
+  <label for="f_slides">Video slides (one per line: Title | Text)</label>
+  <textarea id="f_slides" name="slides" dir="auto" rows="7" {% if not can_edit %}readonly{% endif %}>{% for sl in item.slides %}{{ sl.title }} | {{ sl.text }}
+{% endfor %}</textarea>
+  <label for="f_tags">Hashtags</label>
+  <input id="f_tags" name="hashtags" dir="auto" value="{{ item.hashtags|join(' ') }}" {% if not can_edit %}readonly{% endif %}>
+  <label for="f_disc">Disclaimer</label>
+  <textarea id="f_disc" name="disclaimer" dir="auto" rows="2" {% if not can_edit %}readonly{% endif %}>{{ item.disclaimer }}</textarea>
+  {% if can_edit %}<button type="submit">Save changes</button>{% endif %}
+</form>
+
+<div class="card">
+  <h2 style="margin-top:0">3. Poster and video</h2>
+  <p class="muted">Both are drawn from the text above, so names, numbers and dates are never changed by an image model. Save your changes first, then make them.</p>
+  {% if can_edit %}
+  <button type="button" id="btnPoster">Make poster image</button>
+  <button type="button" id="btnVideo" class="alt">Make short video</button>
+  {% endif %}
+  <p id="mediaMsg" class="muted" role="status"></p>
+  <div class="two">
+    <div>
+      <img id="posterImg" class="preview" alt="Poster preview" {% if not item.image_file %}hidden{% else %}src="/media/{{ item.image_file }}"{% endif %}>
+      <p><a id="dlImg" href="{% if item.image_file %}/media/{{ item.image_file }}{% else %}#{% endif %}" download="poster.png" {% if not item.image_file %}hidden{% endif %}>Download poster</a></p>
+    </div>
+    <div>
+      <video id="videoEl" class="preview" controls {% if not item.video_file %}hidden{% else %}src="/media/{{ item.video_file }}"{% endif %}></video>
+      <p><a id="dlVid" href="{% if item.video_file %}/media/{{ item.video_file }}{% else %}#{% endif %}" download {% if not item.video_file %}hidden{% endif %}>Download video</a></p>
+    </div>
+  </div>
+  <canvas id="posterCanvas" width="1080" height="1350" hidden></canvas>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Final post text</h2>
+  <p class="muted">This is exactly what gets posted: your text, hashtags, disclaimer, official link and check date.</p>
+  <pre>{{ preview_text }}</pre>
+</div>
+
+{% if can_edit %}
+<form class="card" method="post" action="/studio/{{ item.id }}/submit">
+  <h2 style="margin-top:0">4. Verify and send for approval</h2>
+  {% for key, label in checks %}
+  <label style="font-weight:normal"><input type="checkbox" name="{{ key }}"> {{ label }}</label>
+  {% endfor %}
+  <button type="submit">Submit for approval</button>
+</form>
+{% endif %}
+
+{% if user.role == 'admin' and item.status in ('submitted', 'approved') %}
+<div class="card">
+  <h2 style="margin-top:0">Approve and post</h2>
+  <p class="muted">Read the final text and look at the poster and video first.</p>
+  <form method="post" action="/studio/{{ item.id }}/approve">
+    {% for k, v in platforms.items() %}
+    <label style="font-weight:normal"><input type="checkbox" name="platforms" value="{{ k }}"> {{ v }}</label>
+    {% endfor %}
+    <p class="muted">Telegram posts straight away once its bot is set up in .env. The other platforms are not connected yet: they show a note and you post those by hand with the downloaded files.</p>
+    <button type="submit">Approve and post</button>
+  </form>
+  <form method="post" action="/studio/{{ item.id }}/reject">
+    <label for="note">Note to the writer</label>
+    <textarea id="note" name="note" rows="3"></textarea>
+    <button type="submit" class="danger">Send back</button>
+  </form>
+</div>
+{% endif %}
+
+{% if item.post_log %}
+<div class="card">
+  <h2 style="margin-top:0">Posting log</h2>
+  {% for entry in item.post_log %}
+  <p class="muted">{{ entry.at }} by {{ entry.by }}</p>
+  <ul>{% for r in entry.results %}<li><span class="tag {{ 'ok' if r.ok else 'red' }}">{{ r.platform }}</span> {{ r.message }}</li>{% else %}<li>No platform selected.</li>{% endfor %}</ul>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+const D = {{ js|tojson }};
+const FONT = '"Noto Sans Devanagari","Kohinoor Devanagari","Devanagari Sangam MN","Nirmala UI","Segoe UI",Arial,sans-serif';
+const $ = id => document.getElementById(id);
+
+function wrap(ctx, text, maxW) {
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let line = '';
+  for (const w of words) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else { line = t; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function para(ctx, text, x, y, maxW, size, weight, color, lh) {
+  ctx.font = weight + ' ' + size + 'px ' + FONT;
+  ctx.fillStyle = color; ctx.textBaseline = 'top';
+  ctx.direction = D.rtl ? 'rtl' : 'ltr'; ctx.textAlign = D.rtl ? 'right' : 'left';
+  const ax = D.rtl ? x + maxW : x;
+  let yy = y;
+  for (const l of wrap(ctx, text, maxW)) { ctx.fillText(l, ax, yy); yy += size * lh; }
+  return yy;
+}
+const getPoints = () => $('f_points').value.split('\n').map(s => s.trim()).filter(Boolean);
+const getSlides = () => $('f_slides').value.split('\n').map(s => s.trim()).filter(Boolean).map(l => {
+  const i = l.indexOf('|');
+  return i < 0 ? { title: '', text: l } : { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() };
+});
+function say(msg) { $('mediaMsg').textContent = msg; }
+
+function drawPoster(ctx, W, H) {
+  const m = 70, w = W - 2 * m;
+  ctx.fillStyle = '#14325a'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#2e7d32'; ctx.fillRect(0, 0, W, 16);
+  para(ctx, 'AI ECHOES', m, 50, w, 34, 'bold', '#9fc2ee', 1.2);
+  let y = para(ctx, $('f_title').value, m, 130, w, 66, 'bold', '#ffffff', 1.25) + 30;
+  for (const p of getPoints()) {
+    ctx.font = '500 36px ' + FONT;
+    const h = wrap(ctx, p, w - 60).length * 36 * 1.3 + 34;
+    ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(m, y, w, h);
+    ctx.fillStyle = '#7bd88f'; ctx.fillRect(D.rtl ? m + w - 10 : m, y, 10, h);
+    para(ctx, p, m + (D.rtl ? 20 : 34), y + 17, w - 60, 36, '500', '#ffffff', 1.3);
+    y += h + 14;
+  }
+  const fy = H - 200;
+  para(ctx, 'Official portal: ' + D.source + '   Checked: ' + D.checked, m, fy, w, 28, 'bold', '#9fc2ee', 1.3);
+  para(ctx, $('f_disc').value, m, fy + 50, w, 24, 'normal', '#c9d6e8', 1.3);
+}
+function drawSlide(ctx, s, i, n, prog) {
+  const W = 1080, H = 1920, m = 80, w = W - 2 * m;
+  const cols = ['#14325a', '#1b4d3e', '#4a2c63', '#7a3b0f', '#0f4c5c', '#3b3b6d'];
+  ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(0, 0, W, H);
+  para(ctx, 'AI ECHOES', m, 90, w, 40, 'bold', '#bcd3f0', 1.2);
+  let y = 420;
+  if (s.title) y = para(ctx, s.title, m, y, w, 76, 'bold', '#ffffff', 1.25) + 50;
+  para(ctx, s.text, m, y, w, 52, 'normal', '#f2f6fb', 1.4);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(m, H - 260, w, 10);
+  ctx.fillStyle = '#7bd88f'; ctx.fillRect(m, H - 260, w * ((i + prog) / n), 10);
+  para(ctx, 'Official portal: ' + D.source + '  |  Checked ' + D.checked, m, H - 210, w, 28, 'normal', '#bcd3f0', 1.3);
+  para(ctx, $('f_disc').value, m, H - 150, w, 24, 'normal', '#c9d6e8', 1.3);
+}
+
+async function upload(kind, blob, name) {
+  const fd = new FormData();
+  fd.append('kind', kind); fd.append('file', blob, name);
+  const r = await fetch('/studio/' + D.id + '/media', { method: 'POST', body: fd });
+  return r.json();
+}
+
+async function makePoster() {
+  say('Drawing the poster...');
+  const c = $('posterCanvas');
+  drawPoster(c.getContext('2d'), c.width, c.height);
+  c.toBlob(async b => {
+    $('posterImg').src = URL.createObjectURL(b); $('posterImg').hidden = false;
+    const j = await upload('image', b, 'poster.png');
+    if (j.ok) { $('dlImg').href = j.url; $('dlImg').hidden = false; say('Poster saved.'); }
+    else say('Could not save the poster: ' + (j.error || 'unknown error'));
+  }, 'image/png');
+}
+
+async function makeVideo() {
+  if (!window.MediaRecorder) { say('This browser cannot record video. Use Chrome, Edge or Safari.'); return; }
+  const slides = getSlides();
+  if (!slides.length) { say('Add video slides first.'); return; }
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const ctx = c.getContext('2d');
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(c.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : {});
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => { rec.onstop = r; });
+  const per = 4000, total = per * slides.length;
+  say('Recording about ' + Math.round(total / 1000) + ' seconds. Keep this tab open and visible.');
+  $('btnVideo').disabled = true;
+  rec.start();
+  await new Promise(res => {
+    let start = null;
+    function tick(now) {
+      if (start === null) start = now;
+      const t = now - start;
+      const i = Math.min(slides.length - 1, Math.floor(t / per));
+      drawSlide(ctx, slides[i], i, slides.length, Math.min(1, (t - i * per) / per));
+      if (t < total) requestAnimationFrame(tick); else res();
+    }
+    requestAnimationFrame(tick);
+  });
+  await new Promise(r => setTimeout(r, 300));
+  rec.stop(); await stopped;
+  const type = rec.mimeType || 'video/webm';
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(chunks, { type });
+  $('videoEl').src = URL.createObjectURL(blob); $('videoEl').hidden = false;
+  const j = await upload('video', blob, 'video.' + ext);
+  $('btnVideo').disabled = false;
+  if (j.ok) { $('dlVid').href = j.url; $('dlVid').hidden = false; say('Video saved (' + ext.toUpperCase() + ').'); }
+  else say('Could not save the video: ' + (j.error || 'unknown error'));
+}
+
+if ($('btnPoster')) { $('btnPoster').onclick = makePoster; $('btnVideo').onclick = makeVideo; }
+</script>
+{% endblock %}

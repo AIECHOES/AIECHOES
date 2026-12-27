@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register as Guide - AI ECHOES{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:0 auto">
+  <h1 style="margin-top:0">Register as Guide</h1>
+  <p class="muted">Guides help people follow the official process. You must never promise approval or claim a government link. An admin reviews your profile before you can receive requests.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/register/guide">
+    <label for="n">Full name</label><input id="n" name="full_name" value="{{ f.full_name or '' }}" required>
+    <label for="p">Mobile number (this is your username)</label><input id="p" name="phone" inputmode="numeric" maxlength="10" value="{{ f.phone or '' }}" required>
+    <label for="d">District you can help in</label>
+    <select id="d" name="district" required><option value="">Choose</option>{% for d in districts %}<option {% if f.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+    <label>Languages you can help in</label>
+    {% for k, v in langs.items() %}<label style="font-weight:normal"><input type="checkbox" name="languages" value="{{ k }}" {% if k in picked %}checked{% endif %}> {{ v }}</label>{% endfor %}
+    <label for="e">Your experience with these schemes (optional)</label>
+    <textarea id="e" name="experience" maxlength="300" rows="3">{{ f.experience or '' }}</textarea>
+    <label for="pw">Password (8 or more characters)</label><input id="pw" name="password" type="password" minlength="8" required>
+    <label style="font-weight:normal"><input type="checkbox" name="consent"> I agree that AI ECHOES may store my details to contact me and assign requests. I will guide people through the official process only and never ask for OTPs, passwords or bank details.</label>
+    <button type="submit">Register</button>
+  </form>
+</div>
+{% endblock %}

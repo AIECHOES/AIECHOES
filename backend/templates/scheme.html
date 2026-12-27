@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }} - AI ECHOES{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/">India</a> &rsaquo; <a href="/state/{{ state_slug }}">{{ s.state }}</a> &rsaquo; {{ s.departments|join(' / ') }}</p>
+<div class="card">
+  <h1 style="margin-top:0">{{ s.name }}</h1>
+  <p lang="hi">{{ s.name_hi }}</p>
+  <p><span class="tag">{{ s.status }}</span> <span class="muted">Details checked on {{ s.last_checked }}</span></p>
+  <p>{{ s.summary }}</p>
+  <a class="btn" href="{{ s.apply_url }}" target="_blank" rel="noopener">Official portal</a>
+</div>
+
+<div class="warn"><strong>Verify before you rely on this.</strong> {{ s.verification }}</div>
+
+<div class="two">
+  <div class="card"><h2 style="margin-top:0">Who can apply</h2><ul>{% for x in s.eligibility %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  <div class="card"><h2 style="margin-top:0">What you get</h2><ul>{% for x in s.benefits %}<li>{{ x }}</li>{% endfor %}</ul></div>
+</div>
+
+<div class="card"><h2 style="margin-top:0">What the farmer pays</h2>
+  <table>{% for a,b in s.premium %}<tr><td>{{ a }}</td><td><strong>{{ b }}</strong></td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2 style="margin-top:0">Important dates</h2>
+  <table>{% for a,b in s.dates %}<tr><td>{{ a }}</td><td><strong>{{ b }}</strong></td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2 style="margin-top:0">How to apply</h2><ol>{% for x in s.how_to_apply %}<li>{{ x }}</li>{% endfor %}</ol></div>
+
+<div class="card"><h2 style="margin-top:0">Documents</h2><ul>{% for x in s.documents %}<li>{{ x }}</li>{% endfor %}</ul></div>
+
+<div class="card"><h2 style="margin-top:0">Insurance company by district</h2>
+  {% for company, ds in s.districts.items() %}
+  <details><summary>{{ company }}</summary><p>{{ ds|join(', ') }}</p></details>
+  {% endfor %}</div>
+
+<div class="card"><h2 style="margin-top:0">Not confirmed yet</h2>
+  <p class="muted">We could not confirm these from an official source. Do not treat them as fact.</p>
+  <ul>{% for x in s.not_confirmed %}<li>{{ x }}</li>{% endfor %}</ul></div>
+
+<div class="card"><h2 style="margin-top:0">Sources</h2>
+  <table>
+  {% for src in s.sources %}
+  <tr><td><span class="tag {% if src.kind.startswith('Official') %}ok{% endif %}">{{ src.kind }}</span></td>
+      <td><a href="{{ src.url }}" target="_blank" rel="noopener">{{ src.title }}</a></td></tr>
+  {% endfor %}
+  </table>
+  <p class="muted">Date checked: {{ s.last_checked }}</p></div>
+
+<div class="card" id="help">
+  <h2 style="margin-top:0">Need help applying?</h2>
+  <p>A local Guide can walk you through the official process step by step. Applying on the official portal is free. Our guidance fee is Rs {{ fee }}, charged only after you confirm your task is done. A Guide can never promise approval. Never share OTPs, passwords or bank details with anyone.</p>
+  {% if user and user.role == 'applicant' %}
+  <form method="post" action="/my/requests/new">
+    <input type="hidden" name="scheme_slug" value="{{ slug }}">
+    <label for="note">Anything the Guide should know (optional, no ID numbers)</label>
+    <textarea id="note" name="note" maxlength="300" rows="3"></textarea>
+    <button type="submit">Ask for a Guide</button>
+  </form>
+  {% elif user %}
+  <p class="muted">Sign in with an applicant account to ask for help.</p>
+  {% else %}
+  <a class="btn" href="/register/applicant">Register to ask for a Guide</a>
+  <a class="btn alt" href="/login">Login</a>
+  {% endif %}
+</div>
+
+{% if user and user.role in ('admin','editor') %}
+<div class="card"><h2 style="margin-top:0">Make social content for this scheme</h2>
+  <form method="post" action="/studio/new">
+    <input type="hidden" name="scheme_slug" value="{{ slug }}">
+    <label for="language">Language</label>
+    <select id="language" name="language">{% for k,v in langs.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <button type="submit">Start in the studio</button>
+  </form></div>
+{% endif %}
+{% endblock %}

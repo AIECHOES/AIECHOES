@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ state }} - AI ECHOES{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/">India</a> &rsaquo; {{ state }}</p>
+<div class="card">
+  <h1 style="margin-top:0">{{ state }}</h1>
+  {% if departments %}<p>{{ departments|length }} departments listed. Pick one to see its schemes.</p>
+  {% else %}<p>Departments for {{ state }} are coming soon.</p>{% endif %}
+</div>
+{% if departments %}
+<div class="grid">
+  {% for d in departments %}
+  <a class="tile {% if not d.count %}soon{% endif %}" href="/state/{{ state_slug }}/{{ d.slug }}">{{ d.name }}
+    <small>{% if d.count %}{{ d.count }} scheme{{ 's' if d.count > 1 }}{% else %}Schemes coming soon{% endif %}</small></a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
