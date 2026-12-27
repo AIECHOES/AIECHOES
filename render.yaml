@@ -1,3 +1,9 @@
+databases:
+  - name: aiechoes-db
+    plan: free
+    databaseName: aiechoes
+    user: aiechoes
+
 services:
   - type: web
     name: aiechoes-studio
@@ -9,6 +15,10 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.10
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aiechoes-db
+          property: connectionString
       - key: ADMIN_USERNAME
         sync: false
       - key: ADMIN_PASSWORD
